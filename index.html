@@ -39,12 +39,15 @@ button{font-family:inherit;cursor:pointer;border:none}
 .score.blue .who{color:#1d63b8}.score.red .who{color:#c23325}
 .score .sub{font-size:12px;color:#5b6b76;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .score .medals{margin-left:auto;font-size:20px;font-weight:900;white-space:nowrap}
+.rackpill{display:inline-block;background:#21303c;color:#fff;border-radius:99px;padding:2px 10px;font-size:15px;font-weight:900;white-space:nowrap;margin-top:2px}
+#oppRack{font-size:14px;font-weight:800;color:#33505f;margin-top:7px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#oppRack .backs{font-size:19px;letter-spacing:1px}
 .iconbtn{width:48px;height:48px;flex:0 0 48px;border-radius:14px;background:rgba(255,255,255,.94);
   font-size:21px;font-weight:900;color:#2c4a5e;box-shadow:0 3px 0 rgba(0,0,0,.16)}
 .iconbtn:active{transform:translateY(2px);box-shadow:none}
 /* ===== layout ===== */
 #stage{display:flex;flex-direction:column;gap:8px}
-#boardwrap{position:relative;border-radius:22px;overflow:hidden;
+#boardwrap{position:relative;border-radius:22px;overflow:hidden;max-width:620px;margin:0 auto;width:100%;
   box-shadow:0 10px 24px rgba(20,60,40,.35),inset 0 0 0 4px rgba(255,255,255,.55);background:#79c95e}
 #board{display:block;width:100%;height:auto}
 #side{display:flex;flex-direction:column;gap:8px}
@@ -80,7 +83,7 @@ button{font-family:inherit;cursor:pointer;border:none}
 #log{font-size:12.5px;color:#33505f;font-weight:600;text-align:center;min-height:17px}
 /* svg board bits */
 .node{cursor:pointer}
-.legal-ring{fill:none;stroke:#ffe93e;stroke-width:5;stroke-dasharray:9 7;animation:spin 7s linear infinite;transform-origin:center;transform-box:fill-box}
+.legal-ring{fill:rgba(255,233,62,.22);stroke:#ffe93e;stroke-width:8;stroke-dasharray:11 7;filter:drop-shadow(0 0 6px rgba(255,220,0,.95));animation:spin 7s linear infinite;transform-origin:center;transform-box:fill-box}
 @keyframes spin{to{transform:rotate(360deg)}}
 .pulse{animation:pulse 1s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.13)}}
@@ -139,11 +142,11 @@ button{font-family:inherit;cursor:pointer;border:none}
 #installHint{font-size:12.5px;font-weight:600;color:#5b6b76;line-height:1.45;max-width:520px;margin:2px auto 0}
 #rotateHint{display:none;background:rgba(255,255,255,.92);border-radius:13px;padding:7px 12px;margin-bottom:8px;
   font-size:13.5px;font-weight:800;color:#33505f;text-align:center;box-shadow:0 3px 0 rgba(0,0,0,.13)}
-@media (orientation:portrait) and (max-width:640px){#rotateHint{display:block}}
+#rotateHint{display:block}
 /* landscape / desktop */
 @media (min-width:700px) and (orientation:landscape){
-  #stage{flex-direction:row;align-items:flex-start}
-  #boardwrap{flex:1;min-width:0}
+  #stage{flex-direction:row;align-items:flex-start;justify-content:center}
+  #boardwrap{flex:0 1 auto;width:min(560px,calc((100dvh - 96px)*0.653))}
   #side{width:330px;flex:0 0 330px}
   #terrains{grid-template-columns:repeat(4,1fr)}
   .card{max-width:820px}
@@ -151,9 +154,10 @@ button{font-family:inherit;cursor:pointer;border:none}
 @media (max-width:560px){
   #topbar{gap:5px}
   .score .flag{display:none}
-  .score .who{font-size:11.5px}.score .sub{display:none}
-  .score .medals{font-size:13.5px}.score{padding:5px 8px;min-height:48px;gap:5px}
-  .iconbtn{width:40px;height:44px;flex-basis:40px;font-size:18px}
+  .score .who{font-size:12.5px}.score .sub{display:none}
+  .score .medals{font-size:13.5px}.score{padding:5px 6px;min-height:50px;gap:3px}
+  .rackpill{font-size:12.5px;padding:1px 7px}
+  .iconbtn{width:34px;height:44px;flex-basis:34px;font-size:16px}
   .card{padding:16px 12px}
   .seg button{font-size:13px}
   .terr .tn{font-size:14.5px}.terr .td{font-size:11.5px}
@@ -171,14 +175,14 @@ button{font-family:inherit;cursor:pointer;border:none}
     <button class="iconbtn" id="btnMenu" aria-label="Menu">☰</button>
     <div class="score red" id="score1"></div>
   </div>
-  <div id="rotateHint">📱 Xoay ngang điện thoại để bàn cờ lớn và dễ chạm hơn</div>
+  <div id="rotateHint">⭐ Vùng huy chương &nbsp;·&nbsp; ★ Căn cứ đặc biệt &nbsp;·&nbsp; <span style="color:#b8860b">Viền vàng nhấp nháy = đặt được</span></div>
   <div id="stage">
-    <div id="boardwrap"><svg id="board" viewBox="0 0 860 540" role="img" aria-label="Bàn cờ Toy Battle"></svg></div>
+    <div id="boardwrap"><svg id="board" viewBox="0 0 640 980" role="img" aria-label="Bàn cờ Toy Battle"></svg></div>
     <div id="side">
       <div id="prompt"><div id="promptText">Chào anh! Chọn địa hình rồi vào trận nhé.</div><div id="promptBtns"></div></div>
       <div id="rackbar">
         <div id="racklabel"><span id="rackWho">Khay quân</span><span id="rackInfo"></span></div>
-        <div id="rack"></div>
+        <div id="rack"></div><div id="oppRack"></div>
       </div>
       <div id="actions">
         <button class="bigbtn" id="btnDraw">🂠 Rút 2 quân</button>
@@ -234,7 +238,7 @@ button{font-family:inherit;cursor:pointer;border:none}
       Mỗi lượt chọn <b>1 trong 2 việc</b>: <b>rút 2 quân</b> vào khay (tối đa 8) hoặc <b>đặt 1 quân</b> lên bản đồ.<br>
       Quân đặt xuống phải <b>nối đường</b> với tổng hành dinh 🏰 của mình qua các căn cứ mình đang chiếm. Đặt được lên căn cứ trống, căn cứ của mình, hoặc <b>đè lên quân địch yếu hơn</b> (chỉ quân trên cùng mới tính).<br>
       Chiếm <b>mọi căn cứ quanh một vùng</b> thì lấy hết ⭐ huy chương trong vùng. <b>Thắng ngay</b> khi đặt quân vào tổng hành dinh địch hoặc đủ mục tiêu ⭐ của địa hình. Hết nước đi thì so huy chương.<br>
-      Căn cứ có dấu <b>★</b> là căn cứ đặc biệt của địa hình. Hiệu ứng quân luôn xử lý trước hiệu ứng căn cứ, và đều được quyền bỏ qua.
+      Căn cứ có dấu <b>★</b> là căn cứ đặc biệt của địa hình. Hiệu ứng quân luôn xử lý trước hiệu ứng căn cứ, và đều được quyền bỏ qua. Số quân trên khay của cả hai bên hiện rõ ở thanh điểm và dưới khay quân (chỉ số lượng, quân đối phương vẫn úp). Chọn quân xong, các căn cứ đặt được sẽ <b>viền vàng nhấp nháy</b>.
     </div>
     <div class="lbl">QUÂN &amp; SỨC MẠNH</div>
     <div class="troops" id="troopList"></div>
@@ -269,7 +273,7 @@ button{font-family:inherit;cursor:pointer;border:none}
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script>
 "use strict";
 /* ================= DỮ LIỆU QUÂN ================= */
@@ -288,75 +292,91 @@ const TYPES = Object.keys(TROOPS);
 /* ================= 8 ĐỊA HÌNH =================
    Mục tiêu huy chương, số tổng hành dinh và hiệu ứng căn cứ đặc biệt
    theo luật gốc; bố cục đường đi vẽ lại gốc cho bản này. */
-const COLS=6, ROWS=4;
+/* Bố cục 8 địa hình dựng lại theo bản đồ gốc (dọc, thành hai đầu):
+   vị trí căn cứ, đường nối, vùng huy chương và thành theo ảnh bản đồ
+   công khai; đồ họa vẽ lại gốc, không dùng asset của hãng. */
+function R(nodes,medals,x,y){return{nodes,medals,x,y};}
 const TERRAINS = [
- {id:"castle", name:"Đồng Lâu Đài", target:7, hq:[1,1], special:"castle",
-  desc:"Căn cứ ★: đưa 1 quân của mình trên bản đồ về khay.",
-  bg:["#8fe06a","#57b84a"], path:"#e8d9a8", deco:["🌲","🌳","🌲","🏡","🌻","🌳"],
-  regions:[[0,0,1],[0,2,1],[2,0,2],[2,1,3],[2,2,2],[4,0,1],[4,2,1],[1,1,1],[3,1,1]],
-  specials:[7,10,13,16], cut:[], diag:[[1,1],[3,2]]},
- {id:"pool", name:"Hồ Nhiệt Đới", target:6, hq:[2,2], special:"pool",
-  desc:"Căn cứ ★ và thành chỉ nhận quân đúng số ghi trên đó. Mỗi bên 2 thành!",
-  bg:["#6fd8e8","#35b6d9"], path:"#f7ecc8", deco:["🌴","🏖️","🌴","🐚","🌺","🌴"],
-  regions:[[0,1,2],[2,0,1],[2,2,1],[4,1,2],[1,0,1],[3,2,1],[1,2,1],[3,0,1]],
-  specials:[8,9,14,15], cut:[[2,1,'v'],[3,1,'v']], diag:[[0,1],[4,1]]},
- {id:"clouds", name:"Thành Phố Mây", target:8, hq:[1,1], special:"clouds",
-  desc:"Căn cứ ★: rút thêm 1 quân vào khay.",
-  bg:["#bfe3ff","#8ec9f5"], path:"#ffffff", deco:["☁️","🌈","☁️","🕊️","☁️","⭐"],
-  regions:[[0,0,1],[0,2,1],[1,1,2],[2,0,2],[2,2,2],[3,1,2],[4,0,1],[4,2,1],[2,1,3]],
-  specials:[6,11,12,17], cut:[], diag:[[2,0],[2,2]]},
- {id:"volcano", name:"Rừng Núi Lửa", target:7, hq:[1,1], special:"volcano",
-  desc:"Căn cứ ★: đẩy 1 quân địch kề bên sang căn cứ kề nó.",
-  bg:["#a8d95e","#6aa84f"], path:"#d9c08a", deco:["🌋","🌴","🌿","🌋","🦜","🌿"],
-  regions:[[0,1,2],[1,0,1],[1,2,1],[2,1,3],[3,0,1],[3,2,1],[4,1,2]],
-  specials:[8,9,14,15], cut:[[0,0,'h'],[4,2,'h']], diag:[[1,1],[3,1]]},
- {id:"cemetery", name:"Nghĩa Địa Ma", target:7, hq:[1,1], special:"cemetery",
-  desc:"Căn cứ ★: lấy lại 1 quân của mình từ chồng bài bỏ.",
-  bg:["#7d8fb3","#55688f"], path:"#c9cfdd", deco:["🪦","🦇","🪦","🌙","🎃","🪦"],
-  regions:[[0,0,1],[0,2,1],[1,1,2],[2,0,2],[2,2,2],[3,1,2],[4,0,1],[4,2,1]],
-  specials:[7,10,13,16], cut:[[2,0,'v'],[2,2,'v']], diag:[[0,1],[4,1]]},
- {id:"sea", name:"Biển Caribbean", target:5, hq:[2,1], special:"none",
-  desc:"Không có căn cứ đặc biệt. Xanh có 2 thành, Đỏ chỉ 1 — đua huy chương thôi!",
-  bg:["#4fc3e8","#1e8fc7"], path:"#f7ecc8", deco:["🏝️","⛵","🐠","🏝️","🦀","🐙"],
-  regions:[[0,0,1],[0,2,1],[2,1,2],[4,0,1],[4,2,1],[1,1,1],[3,1,1]],
-  specials:[], cut:[[1,0,'v'],[3,2,'v']], diag:[[2,0],[2,2],[0,1],[4,1]]},
- {id:"station", name:"Trạm Metal-X", target:7, hq:[1,1], special:"metal",
-  desc:"Quân đặt vào căn cứ ★ mất hiệu ứng — chỉ còn sức mạnh.",
-  bg:["#5b6ee8","#35419e"], path:"#aebaff", deco:["🛰️","🪐","🚀","⭐","🌕","☄️"],
-  regions:[[0,1,2],[1,0,1],[1,2,1],[2,0,2],[2,2,2],[3,1,3],[4,1,2]],
-  specials:[8,15,9,14], cut:[], diag:[[1,0],[3,2]]},
- {id:"battle", name:"Chiến Trường", target:8, hq:[1,1], special:"battle",
-  desc:"Căn cứ ★: khoá 1 quân trên khay đối thủ trong lượt tới của họ.",
-  bg:["#e0c98a","#c2a15c"], path:"#f2e3ba", deco:["⛺","🌵","🎯","⛺","🪖","🌵"],
-  regions:[[0,0,1],[0,2,1],[1,1,2],[2,0,2],[2,2,2],[3,1,2],[4,0,1],[4,2,1],[2,1,3]],
-  specials:[6,17,11,12], cut:[[2,1,'h']], diag:[[0,0],[4,2]]},
+ {id:"castle", name:"Đồng Lâu Đài", target:7, special:"castle", hqEmoji:"🏰",
+  desc:"4 tháp ★: đưa 1 quân của mình trên bản đồ về khay.",
+  bg:["#8fe06a","#4da843"], path:"#f2e2ac", deco:["🌲","🌳","🏡","🌻"],
+  nodes:[[105,100],[535,100],[232,232],[408,232],[105,322],[535,322],[128,490],[320,490],[512,490],[105,658],[535,658],[232,748],[408,748],[105,880],[535,880]],
+  edges:[[0,2],[1,3],[2,4],[3,5],[4,6],[2,6],[2,7],[3,7],[3,8],[5,8],[6,9],[6,11],[7,11],[7,12],[8,12],[8,10],[9,11],[10,12],[11,13],[12,14]],
+  regions:[R([0,2,7,3,1],3,320,305),R([2,6,11,7],2,222,490),R([3,7,12,8],2,418,490),R([13,11,7,12,14],3,320,675)],
+  specials:[4,5,9,10],
+  hqs:[{owner:1,x:320,y:88,links:[0,1]},{owner:0,x:320,y:892,links:[13,14]}]},
+ {id:"pool", name:"Hồ Nhiệt Đới", target:6, special:"pool", hqEmoji:"🛟",
+  desc:"Mỗi bên 2 thành ở góc. Phao ★ và thành chỉ nhận quân đúng khoảng số ghi trên đó (1–3 hoặc 4–7).",
+  bg:["#5fd2ee","#1d9fd1"], path:"#ffffff", deco:["🌴","🏖️","🐚","🌺"],
+  nodes:[[320,128],[128,282],[320,282],[512,282],[128,442],[512,422],[320,492],[128,572],[512,562],[128,722],[320,702],[512,702],[320,852]],
+  edges:[[0,2],[0,3],[1,2],[2,3],[1,4],[1,6],[2,6],[3,5],[4,7],[5,6],[5,8],[6,7],[6,10],[6,11],[7,9],[8,11],[9,10],[10,11],[9,12],[10,12]],
+  regions:[R([0,1,2],1,222,208),R([2,3,5,6],2,418,378),R([1,4,7,6],2,222,455),R([5,8,11,6],2,418,548),R([6,7,9,10],2,222,625),R([10,11,12],1,418,775)],
+  specials:[3,4,6,8,9],
+  limits:{3:[1,2,3],4:[4,5,6,7],6:[4,5,6,7],8:[4,5,6,7],9:[1,2,3]},
+  hqs:[{owner:1,x:102,y:118,links:[2],limit:[4,5,6,7]},{owner:1,x:538,y:118,links:[0],limit:[4,5,6,7]},
+       {owner:0,x:102,y:862,links:[12],limit:[4,5,6,7]},{owner:0,x:538,y:862,links:[10],limit:[4,5,6,7]}]},
+ {id:"clouds", name:"Thành Phố Mây", target:8, special:"clouds", hqEmoji:"☁️",
+  desc:"4 căn cứ ★ ở cột giữa: rút thêm 1 quân vào khay.",
+  bg:["#cfeaff","#8ec9f5"], path:"#ffffff", deco:["☁️","🌈","🕊️","⭐"],
+  nodes:[[105,168],[105,338],[105,492],[105,646],[105,812],[535,168],[535,338],[535,492],[535,646],[535,812],[320,238],[320,415],[320,565],[320,742]],
+  edges:[[0,10],[5,10],[0,1],[5,6],[1,10],[6,10],[1,11],[6,11],[1,2],[6,7],[2,11],[7,11],[2,12],[7,12],[2,3],[7,8],[3,12],[8,12],[3,13],[8,13],[3,4],[8,9],[4,13],[9,13],[10,11],[11,12],[12,13]],
+  regions:[R([0,1,10],1,168,255),R([5,6,10],1,472,255),R([1,2,11],1,168,415),R([6,7,11],1,472,415),
+           R([2,3,12],1,168,570),R([7,8,12],1,472,570),R([3,4,13],1,168,730),R([8,9,13],1,472,730),
+           R([0,5,10],1,320,162),R([10,6,11,1],2,320,330),R([11,7,12,2],2,320,492),R([12,8,13,3],2,320,652),R([4,9,13],1,320,820)],
+  specials:[10,11,12,13],
+  hqs:[{owner:1,x:320,y:90,links:[0,5,10]},{owner:0,x:320,y:890,links:[4,9,13]}]},
+ {id:"volcano", name:"Rừng Núi Lửa", target:7, special:"volcano", hqEmoji:"🌋",
+  desc:"2 sàn gỗ ★ trên dung nham: đẩy 1 quân địch kề bên sang căn cứ kề nó.",
+  bg:["#7fae4e","#4c7a38"], path:"#e6cf9a", deco:["🌋","🌴","🦜","🌿"],
+  nodes:[[128,102],[338,102],[128,298],[338,298],[538,298],[128,490],[338,490],[538,490],[128,682],[338,682],[538,682],[338,878],[538,878]],
+  edges:[[0,1],[0,2],[1,3],[1,4],[2,3],[2,5],[3,6],[4,7],[5,6],[6,7],[5,8],[6,9],[7,10],[8,11],[9,10],[9,11],[10,12],[11,12]],
+  regions:[R([0,1,3,2],2,233,200),R([2,3,6,5],2,233,394),R([1,4,7,6,3],3,442,325),
+           R([5,6,9,11,8],3,228,655),R([6,7,10,9],2,438,586),R([9,10,12,11],2,438,780)],
+  specials:[2,10],
+  hqs:[{owner:1,x:538,y:102,links:[1,4]},{owner:0,x:128,y:878,links:[8,11]}]},
+ {id:"cemetery", name:"Nghĩa Địa Ma", target:7, special:"cemetery", hqEmoji:"🎃",
+  desc:"4 bí ngô ★: lấy lại 1 quân của mình từ chồng bài bỏ.",
+  bg:["#6d84ad","#42557a"], path:"#d7dcea", deco:["🪦","🦇","🌙","🎃"],
+  nodes:[[212,118],[102,248],[342,242],[542,248],[212,372],[448,372],[102,490],[320,490],[542,490],[212,608],[448,608],[102,732],[298,738],[542,732],[448,862]],
+  edges:[[0,1],[0,4],[0,2],[1,4],[2,3],[2,5],[3,5],[4,5],[4,6],[4,7],[5,7],[5,8],[6,9],[7,9],[7,10],[8,10],[9,10],[9,11],[9,12],[10,13],[10,14],[11,12],[12,14],[13,14]],
+  regions:[R([0,1,4],1,172,248),R([0,4,5,2],2,322,302),R([2,3,5],1,448,292),R([4,6,9,7],2,208,490),
+           R([4,5,7],1,330,418),R([5,8,10,7],2,438,490),R([7,9,10],1,330,562),R([9,11,12],1,198,692),
+           R([9,12,14,10],2,378,738),R([10,13,14],1,482,738)],
+  specials:[1,3,11,13],
+  hqs:[{owner:1,x:542,y:106,links:[0,3]},{owner:0,x:122,y:874,links:[11,14]}]},
+ {id:"sea", name:"Biển Caribbean", target:5, special:"none", hqEmoji:"⛵",
+  desc:"Không có căn cứ đặc biệt. Xanh có 2 thành, Đỏ 1 thành tàu lớn — đua huy chương thôi!",
+  bg:["#3fb6e8","#1477b8"], path:"#c98d54", deco:["🏝️","🐠","🦀","🐙"],
+  nodes:[[128,138],[128,318],[320,318],[512,208],[542,402],[128,492],[320,492],[542,602],[128,682],[272,682],[408,732],[320,878]],
+  edges:[[0,1],[1,2],[1,5],[2,3],[2,6],[3,4],[3,10],[4,7],[5,6],[5,9],[6,10],[7,10],[8,9],[9,11],[10,11]],
+  regions:[R([0,1,2],1,222,230),R([1,5,6,2],2,224,405),R([2,3,10,6],2,418,408),
+           R([3,4,7,10],2,482,498),R([5,6,10,11,9],3,315,652),R([8,9,11],1,222,788)],
+  specials:[],
+  hqs:[{owner:1,x:320,y:110,links:[0,2]},{owner:0,x:128,y:878,links:[8,11]},{owner:0,x:542,y:878,links:[7]}]},
+ {id:"station", name:"Trạm Metal-X", target:7, special:"metal", hqEmoji:"🚀",
+  desc:"3 căn cứ ★ phát sáng ở giữa: quân đặt vào mất hiệu ứng — chỉ còn sức mạnh.",
+  bg:["#4a55b8","#2b3378"], path:"#aebaff", deco:["🛰️","🪐","⭐","🌕"],
+  nodes:[[105,102],[358,178],[105,318],[535,318],[320,372],[182,490],[320,490],[458,490],[320,608],[105,682],[535,682],[282,802],[535,878]],
+  edges:[[0,2],[0,4],[1,4],[1,3],[2,4],[2,5],[3,4],[3,7],[4,5],[4,6],[4,7],[5,6],[6,7],[5,9],[5,8],[6,8],[7,8],[7,10],[8,9],[8,10],[8,11],[8,12],[9,11],[10,12]],
+  regions:[R([0,2,4],1,182,262),R([0,4,1],2,318,178),R([1,3,4],1,442,288),R([2,5,4],1,202,398),
+           R([3,7,4],1,442,398),R([4,5,6],1,272,448),R([4,6,7],1,368,448),R([5,9,8],1,202,582),
+           R([5,6,8],1,272,535),R([6,7,8],1,368,535),R([7,10,8],1,442,582),R([8,9,11],1,202,718),
+           R([8,10,12],1,442,718),R([8,11,12],2,378,792)],
+  specials:[5,6,7],
+  hqs:[{owner:0,x:535,y:102,links:[0,1]},{owner:1,x:105,y:878,links:[11,12]}]},
+ {id:"battle", name:"Chiến Trường", target:8, special:"battle", hqEmoji:"🪖",
+  desc:"4 xe tăng ★: khoá 1 quân úp trên khay đối thủ trong lượt tới của họ.",
+  bg:["#e8d29a","#c9a75e"], path:"#b07a45", deco:["⛺","🌵","🎯","🐚"],
+  nodes:[[128,122],[512,122],[320,258],[128,298],[512,298],[92,490],[232,490],[408,490],[548,490],[128,682],[320,722],[512,682],[128,858],[512,858]],
+  edges:[[0,3],[1,4],[3,2],[4,2],[3,5],[3,6],[2,6],[2,7],[4,7],[4,8],[5,9],[6,9],[6,10],[7,10],[7,11],[8,11],[9,10],[11,10],[9,12],[11,13]],
+  regions:[R([0,3,2,4,1],3,320,188),R([3,6,2],1,228,352),R([4,7,2],1,412,352),R([3,5,6],2,158,490),
+           R([2,7,10,6],2,320,490),R([4,8,7],2,482,490),R([9,6,10],1,228,628),R([11,7,10],1,412,628),
+           R([12,9,10,11,13],3,320,792)],
+  specials:[2,5,8,10],
+  hqs:[{owner:0,x:320,y:102,links:[0,1]},{owner:1,x:320,y:878,links:[12,13]}]},
 ];
-/* giới hạn số cho Hồ Nhiệt Đới */
-const POOL_LIMIT = {8:[1,2,3],9:[5,6,7],14:[5,6,7],15:[1,2,3]};
-const POOL_HQ = [4,5,6,7];
-
-function nodeXY(id){const c=id%COLS,r=(id/COLS)|0;return{x:150+c*112,y:88+r*122};}
-function buildEdges(t){
-  const cut=new Set(t.cut.map(a=>a.join(","))), edges=[];
-  const add=(a,b)=>edges.push([a,b]);
-  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
-    const id=r*COLS+c;
-    if(c<COLS-1 && !cut.has(c+","+r+",h")) add(id,id+1);
-    if(r<ROWS-1 && !cut.has(c+","+r+",v")) add(id,id+COLS);
-  }
-  t.diag.forEach(([c,r])=>add(r*COLS+c,(r+1)*COLS+c+1));
-  return edges;
-}
-function hqList(t){
-  // mỗi thành: {owner, x, y, links:[nodeIds]}
-  const list=[];
-  const mk=(owner,x,y,links)=>list.push({owner,x,y,links});
-  if(t.hq[0]===2){mk(0,58,150,[0,6]);mk(0,58,392,[12,18]);}
-  else mk(0,58,270,[6,12]);
-  if(t.hq[1]===2){mk(1,802,150,[5,11]);mk(1,802,392,[17,23]);}
-  else mk(1,802,270,[11,17]);
-  return list;
-}
+function nodeXY(id){const n=G.t.nodes[id];return{x:n[0],y:n[1]};}
+function freshRegions(t){return t.regions.map(r=>({nodes:r.nodes.slice(),medals:r.medals,x:r.x,y:r.y,claimed:-1}));}
 
 /* ================= TRẠNG THÁI ================= */
 let cfg={mode:"ai",diff:1,terrain:0};
@@ -379,10 +399,9 @@ function newPlayer(){
 function startGame(){
   const t=TERRAINS[cfg.terrain];
   const first=Math.random()<0.5?0:1;
-  G={t,edges:buildEdges(t),hqs:hqList(t),
-     stacks:Array.from({length:COLS*ROWS},()=>[]),
-     regions:t.regions.map(([c,r,m])=>({nodes:[r*COLS+c,r*COLS+c+1,(r+1)*COLS+c,(r+1)*COLS+c+1],
-        medals:m,claimed:-1,x:150+c*112+56,y:88+r*122+61})),
+  G={t,edges:t.edges,hqs:t.hqs,
+     stacks:Array.from({length:t.nodes.length},()=>[]),
+     regions:freshRegions(t),
      players:[newPlayer(),newPlayer()],turn:first,over:false,turnCount:0,lastPlaced:-1};
   drawTroops(first,3); drawTroops(1-first,4);
   UI={sel:-1,legal:[],legalHQ:[],highlight:[],mode:"idle",resolve:null,promptBtns:[]};
@@ -419,13 +438,12 @@ function canCover(type,tp){
   return TROOPS[type].str>TROOPS[tp.type].str;
 }
 function restrictionOK(type,id){
-  if(G.t.special!=="pool")return true;
-  const lim=POOL_LIMIT[id]; if(!lim)return true;
+  const lim=G.t.limits&&G.t.limits[id]; if(!lim)return true;
   return TROOPS[type].str!==null && lim.includes(TROOPS[type].str);
 }
 function legalNodes(p,type){
   const reach=reachable(p), out=[];
-  for(let id=0;id<COLS*ROWS;id++){
+  for(let id=0;id<G.t.nodes.length;id++){
     const tp=topOf(id);
     if(tp&&tp.owner!==p&&!canCover(type,tp))continue;
     if(!restrictionOK(type,id))continue;
@@ -440,7 +458,7 @@ function legalHQs(p,type){
   const reach=reachable(p),out=[];
   G.hqs.forEach((h,i)=>{
     if(h.owner===p)return;
-    if(G.t.special==="pool"&&!(TROOPS[type].str!==null&&POOL_HQ.includes(TROOPS[type].str)))return;
+    if(h.limit&&!(TROOPS[type].str!==null&&h.limit.includes(TROOPS[type].str)))return;
     if(h.links.some(id=>reach.has(id)))out.push(i);
   });
   return out;
@@ -501,96 +519,106 @@ function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;");}
 function render(){
   if(!G)return;
   const t=G.t;
-  // điểm số
+  // điểm số + số quân trên khay (luôn hiện, cả điện thoại)
   [0,1].forEach(p=>{
     const pl=G.players[p];
     $("score"+p).className="score "+(p===0?"blue":"red")+(G.turn===p&&!G.over?" turn":"");
     $("score"+p).innerHTML=
       '<span class="flag">'+(p===0?"🔵":"🔴")+'</span><span><div class="who">'+esc(pname(p))+(cfg.mode==="online"&&p===NET.seat?" · anh":"")+'</div>'+
-      '<div class="sub">khay '+pl.rack.length+'/8 · kho '+pl.deck.length+' · bỏ '+pl.discard.length+'</div></span>'+
+      '<span class="rackpill" title="Số quân trên khay">🂠 Khay '+pl.rack.length+'/8</span>'+
+      '<div class="sub">kho '+pl.deck.length+' · đã bỏ '+pl.discard.length+'</div></span>'+
       '<span class="medals">⭐ '+pl.medals+'/'+t.target+'</span>';
   });
-  // bàn cờ
+  const limLabel=lim=>lim[0]+"–"+lim[lim.length-1];
   let s='<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">'+
     '<stop offset="0" stop-color="'+t.bg[0]+'"/><stop offset="1" stop-color="'+t.bg[1]+'"/></linearGradient></defs>';
-  s+='<rect width="860" height="540" fill="url(#bg)"/>';
-  // vệt trang trí sa bàn
-  s+='<ellipse cx="180" cy="70" rx="170" ry="46" fill="rgba(255,255,255,.16)"/>';
-  s+='<ellipse cx="700" cy="486" rx="200" ry="50" fill="rgba(0,0,0,.07)"/>';
-  s+='<ellipse cx="430" cy="272" rx="250" ry="120" fill="rgba(255,255,255,.10)"/>';
-  const decoPos=[[96,66],[764,66],[96,486],[764,486],[430,44],[430,512]];
-  t.deco.forEach((d,i)=>{const[x,y]=decoPos[i%decoPos.length];
-    s+='<text x="'+x+'" y="'+y+'" font-size="36" text-anchor="middle" opacity=".55">'+d+'</text>';});
-  // vùng huy chương
-  for(const rg of G.regions){
-    const fill=rg.claimed===0?"rgba(47,127,224,.20)":rg.claimed===1?"rgba(224,74,58,.20)":"rgba(255,255,255,.13)";
-    s+='<rect x="'+(rg.x-52)+'" y="'+(rg.y-57)+'" width="104" height="114" rx="26" fill="'+fill+'"/>';
-    if(rg.claimed<0){
-      const stars="⭐".repeat(rg.medals);
-      s+='<text x="'+rg.x+'" y="'+(rg.y+9)+'" font-size="'+(rg.medals>2?21:25)+'" text-anchor="middle" opacity=".95">'+stars+'</text>';
-    }else{
-      s+='<text x="'+rg.x+'" y="'+(rg.y+8)+'" font-size="20" text-anchor="middle" opacity=".5">'+(rg.claimed===0?"🔵":"🔴")+'</text>';
-    }
-  }
-  // đường đi
+  s+='<rect width="640" height="980" fill="url(#bg)"/>';
+  s+='<ellipse cx="320" cy="490" rx="300" ry="430" fill="rgba(255,255,255,.10)"/>';
+  const decoPos=[[42,470],[598,470],[42,150],[598,150],[42,830],[598,830]];
+  t.deco.concat(t.deco).forEach((d,i)=>{const[x,y]=decoPos[i%decoPos.length];
+    s+='<text x="'+x+'" y="'+y+'" font-size="34" text-anchor="middle" opacity=".4">'+d+'</text>';});
+  // vùng huy chương: đa giác nối các căn cứ quanh vùng + huy chương ở giữa
+  G.regions.forEach((rg,ri)=>{
+    const pts=rg.nodes.map(id=>{const a=nodeXY(id);return a.x+","+a.y;}).join(" ");
+    const fill=rg.claimed===0?"rgba(47,127,224,.30)":rg.claimed===1?"rgba(224,74,58,.30)"
+      :(ri%2?"rgba(255,255,255,.16)":"rgba(0,0,0,.08)");
+    s+='<polygon points="'+pts+'" fill="'+fill+'" stroke="rgba(255,255,255,.75)" stroke-width="3" stroke-dasharray="8 7" stroke-linejoin="round"/>';
+  });
+  // đường nối: viền tối + mặt đường sáng; đường mình nối thành tô màu phe
+  const drawPath=(x1,y1,x2,y2,owner)=>{
+    s+='<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="rgba(25,38,48,.38)" stroke-width="27" stroke-linecap="round"/>';
+    const col=owner===0?"#7db8f5":owner===1?"#f59a8d":t.path;
+    s+='<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+col+'" stroke-width="19" stroke-linecap="round"/>';
+    if(owner!==null)
+      s+='<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="rgba(255,255,255,.85)" stroke-width="4" stroke-dasharray="2 14" stroke-linecap="round"/>';
+  };
   for(const[a,b]of G.edges){
     const A=nodeXY(a),B=nodeXY(b),ta=topOf(a),tb=topOf(b);
-    let col=t.path,w=15,op=.95;
-    if(ta&&tb&&ta.owner===tb.owner){col=ta.owner===0?"#7db8f5":"#f59a8d";w=17;}
-    s+='<line x1="'+A.x+'" y1="'+A.y+'" x2="'+B.x+'" y2="'+B.y+'" stroke="'+col+'" stroke-width="'+w+
-       '" stroke-linecap="round" opacity="'+op+'"/>';
+    drawPath(A.x,A.y,B.x,B.y,(ta&&tb&&ta.owner===tb.owner)?ta.owner:null);
   }
-  // đường tới thành
-  G.hqs.forEach(h=>h.links.forEach(id=>{const A=nodeXY(id);
-    s+='<line x1="'+h.x+'" y1="'+h.y+'" x2="'+A.x+'" y2="'+A.y+'" stroke="'+t.path+
-       '" stroke-width="15" stroke-linecap="round" opacity=".95"/>';}));
-  // thành
+  G.hqs.forEach(h=>h.links.forEach(id=>{const A=nodeXY(id),tp=topOf(id);
+    drawPath(h.x,h.y,A.x,A.y,(tp&&tp.owner===h.owner)?h.owner:null);}));
+  // huy chương giữa vùng (vẽ sau đường để luôn nổi rõ)
+  for(const rg of G.regions){
+    const w=40+rg.medals*24;
+    s+='<g><rect x="'+(rg.x-w/2)+'" y="'+(rg.y-19)+'" width="'+w+'" height="38" rx="19" fill="rgba(18,30,42,.78)" stroke="#ffd23e" stroke-width="3"/>';
+    s+='<text x="'+rg.x+'" y="'+(rg.y+8)+'" font-size="21" text-anchor="middle"'+(rg.claimed>=0?' opacity=".45"':"")+'>'+"⭐".repeat(rg.medals)+'</text>';
+    if(rg.claimed>=0)
+      s+='<circle cx="'+(rg.x+w/2-2)+'" cy="'+(rg.y-16)+'" r="11" fill="'+(rg.claimed===0?"#2f7fe0":"#e04a3a")+'" stroke="#fff" stroke-width="3"/>';
+    s+='</g>';
+  }
+  // thành (tổng hành dinh)
   G.hqs.forEach((h,i)=>{
     const col=h.owner===0?"#2f7fe0":"#e04a3a",dark=h.owner===0?"#1d63b8":"#b03024";
     const legal=UI.legalHQ.includes(i);
     s+='<g class="node" data-hq="'+i+'">';
-    if(legal)s+='<circle cx="'+h.x+'" cy="'+h.y+'" r="52" class="legal-ring"/>';
-    s+='<ellipse cx="'+h.x+'" cy="'+(h.y+40)+'" rx="42" ry="11" fill="rgba(0,0,0,.20)"/>';
-    s+='<rect x="'+(h.x-34)+'" y="'+(h.y-18)+'" width="68" height="58" rx="8" fill="'+col+'"/>';
-    [-34,-12,10].forEach(dx=>{s+='<rect x="'+(h.x+dx)+'" y="'+(h.y-34)+'" width="16" height="22" rx="3" fill="'+col+'"/>';});
-    s+='<rect x="'+(h.x-34)+'" y="'+(h.y-18)+'" width="68" height="12" fill="'+dark+'"/>';
-    s+='<path d="M'+(h.x-11)+' '+(h.y+40)+' v-24 a11 11 0 0 1 22 0 v24 z" fill="#3a2a1a"/>';
-    s+='<line x1="'+h.x+'" y1="'+(h.y-34)+'" x2="'+h.x+'" y2="'+(h.y-58)+'" stroke="#5a4632" stroke-width="4"/>';
-    s+='<path d="M'+h.x+' '+(h.y-58)+' l26 8 l-26 8 z" fill="#ffd23e"/>';
-    s+='<text x="'+h.x+'" y="'+(h.y+58)+'" font-size="15" font-weight="900" text-anchor="middle" fill="#fff" stroke="rgba(0,0,0,.35)" stroke-width="3" paint-order="stroke">THÀNH '+(h.owner===0?"XANH":"ĐỎ")+'</text>';
-    if(t.special==="pool")
-      s+='<text x="'+h.x+'" y="'+(h.y-66)+'" font-size="16" font-weight="900" text-anchor="middle" fill="#083a5e">chỉ '+POOL_HQ.join("·")+'</text>';
-    s+='</g>';
+    if(legal)s+='<circle cx="'+h.x+'" cy="'+h.y+'" r="62" class="legal-ring pulse"/>';
+    s+='<ellipse cx="'+h.x+'" cy="'+(h.y+48)+'" rx="46" ry="11" fill="rgba(0,0,0,.22)"/>';
+    s+='<rect x="'+(h.x-47)+'" y="'+(h.y-47)+'" width="94" height="94" rx="20" fill="'+col+'" stroke="#fff" stroke-width="5"/>';
+    s+='<rect x="'+(h.x-47)+'" y="'+(h.y-47)+'" width="94" height="26" rx="13" fill="'+dark+'"/>';
+    s+='<text x="'+h.x+'" y="'+(h.y+22)+'" font-size="46" text-anchor="middle">'+t.hqEmoji+'</text>';
+    s+='<text x="'+h.x+'" y="'+(h.y+68)+'" font-size="16" font-weight="900" text-anchor="middle" fill="#fff" stroke="rgba(0,0,0,.45)" stroke-width="4" paint-order="stroke">THÀNH '+(h.owner===0?"XANH":"ĐỎ")+'</text>';
+    if(h.limit)
+      s+='<g><rect x="'+(h.x-30)+'" y="'+(h.y-78)+'" width="60" height="28" rx="14" fill="#21303c" stroke="#ffd23e" stroke-width="3"/>'+
+         '<text x="'+h.x+'" y="'+(h.y-58)+'" font-size="17" font-weight="900" text-anchor="middle" fill="#ffd23e">chỉ '+limLabel(h.limit)+'</text></g>';
+    s+='<circle cx="'+h.x+'" cy="'+h.y+'" r="56" fill="transparent"/></g>';
   });
-  // căn cứ + quân
-  for(let id=0;id<COLS*ROWS;id++){
+  // căn cứ + quân (ô vuông to như quân cờ gốc)
+  for(let id=0;id<t.nodes.length;id++){
     const{x,y}=nodeXY(id),tp=topOf(id),special=t.specials.includes(id);
     const legal=UI.legal.includes(id),hi=UI.highlight.includes(id);
+    const lim=t.limits&&t.limits[id];
     s+='<g class="node" data-node="'+id+'">';
-    s+='<ellipse cx="'+x+'" cy="'+(y+27)+'" rx="31" ry="9" fill="rgba(0,0,0,.18)"/>';
-    s+='<circle cx="'+x+'" cy="'+y+'" r="30" fill="'+(special?"#ffe9a8":"#fff8e6")+
-       '" stroke="'+(special?"#e8a812":"#d8c491")+'" stroke-width="'+(special?5:4)+'"/>';
-    if(special&&!tp)s+='<text x="'+x+'" y="'+(y-14)+'" font-size="17" text-anchor="middle" fill="#c47f00" font-weight="900">★</text>';
-    if(t.special==="pool"&&POOL_LIMIT[id])
-      s+='<text x="'+x+'" y="'+(y+(tp?44:12))+'" font-size="15" font-weight="900" text-anchor="middle" fill="#083a5e">'+POOL_LIMIT[id].join("·")+'</text>';
+    s+='<ellipse cx="'+x+'" cy="'+(y+42)+'" rx="40" ry="10" fill="rgba(0,0,0,.20)"/>';
+    s+='<rect x="'+(x-41)+'" y="'+(y-41)+'" width="82" height="82" rx="19" fill="'+
+       (legal?"#dcffd2":special?"#ffe9a8":"#fff8e6")+'" stroke="'+
+       (legal?"#2fae2a":special?"#e8a812":"#a89372")+'" stroke-width="'+(legal?6:special?6:4)+'"/>';
+    if(special)
+      s+='<circle cx="'+(x-34)+'" cy="'+(y-34)+'" r="15" fill="#ffb020" stroke="#fff" stroke-width="3"/>'+
+         '<text x="'+(x-34)+'" y="'+(y-28)+'" font-size="17" font-weight="900" text-anchor="middle" fill="#5a3800">★</text>';
+    if(lim&&!tp)
+      s+='<g><rect x="'+(x-27)+'" y="'+(y-15)+'" width="54" height="30" rx="15" fill="#21303c"/>'+
+         '<text x="'+x+'" y="'+(y+6)+'" font-size="18" font-weight="900" text-anchor="middle" fill="#ffd23e">'+limLabel(lim)+'</text></g>';
     if(tp){
       const tr=TROOPS[tp.type],col=tp.owner===0?"#2f7fe0":"#e04a3a";
       s+='<g class="'+(G.lastPlaced===id?"pop":"")+'">';
-      s+='<circle cx="'+x+'" cy="'+y+'" r="29" fill="url(#bg)" opacity="0"/>';
-      s+='<circle cx="'+x+'" cy="'+y+'" r="28" fill="#fffdf4" stroke="'+col+'" stroke-width="6"/>';
-      s+='<text x="'+x+'" y="'+(y+13)+'" font-size="34" text-anchor="middle">'+tr.emoji+'</text>';
-      s+='<circle cx="'+(x+21)+'" cy="'+(y+21)+'" r="13" fill="#21303c" stroke="#fff" stroke-width="2.5"/>';
-      s+='<text x="'+(x+21)+'" y="'+(y+27)+'" font-size="15" font-weight="900" text-anchor="middle" fill="#fff">'+
+      s+='<rect x="'+(x-38)+'" y="'+(y-38)+'" width="76" height="76" rx="17" fill="#fffdf4" stroke="'+col+'" stroke-width="8"/>';
+      s+='<text x="'+x+'" y="'+(y+16)+'" font-size="44" text-anchor="middle">'+tr.emoji+'</text>';
+      s+='<circle cx="'+(x+31)+'" cy="'+(y+31)+'" r="17" fill="#21303c" stroke="#fff" stroke-width="3"/>';
+      s+='<text x="'+(x+31)+'" y="'+(y+38)+'" font-size="19" font-weight="900" text-anchor="middle" fill="#fff">'+
          (tr.str===null?"★":tr.str)+'</text>';
       if(G.stacks[id].length>1){
-        s+='<circle cx="'+(x-22)+'" cy="'+(y-22)+'" r="11" fill="#5b6b76" stroke="#fff" stroke-width="2.5"/>';
-        s+='<text x="'+(x-22)+'" y="'+(y-17)+'" font-size="13" font-weight="900" text-anchor="middle" fill="#fff">×'+G.stacks[id].length+'</text>';
+        s+='<circle cx="'+(x-31)+'" cy="'+(y-31)+'" r="14" fill="#5b6b76" stroke="#fff" stroke-width="3"/>';
+        s+='<text x="'+(x-31)+'" y="'+(y-25)+'" font-size="15" font-weight="900" text-anchor="middle" fill="#fff">×'+G.stacks[id].length+'</text>';
       }
-      if(special)s+='<text x="'+(x-24)+'" y="'+(y+30)+'" font-size="16" fill="#c47f00" font-weight="900">★</text>';
+      if(lim)
+        s+='<g><rect x="'+(x-40)+'" y="'+(y+24)+'" width="46" height="24" rx="12" fill="#21303c"/>'+
+           '<text x="'+(x-17)+'" y="'+(y+41)+'" font-size="14" font-weight="900" text-anchor="middle" fill="#ffd23e">'+limLabel(lim)+'</text></g>';
       s+='</g>';
     }
-    if(legal||hi)s+='<circle cx="'+x+'" cy="'+y+'" r="38" class="legal-ring'+(hi?" pulse":"")+'"/>';
-    s+='<circle cx="'+x+'" cy="'+y+'" r="40" fill="transparent"/>';
+    if(legal)s+='<circle cx="'+x+'" cy="'+y+'" r="54" class="legal-ring pulse"/>';
+    if(hi)s+='<circle cx="'+x+'" cy="'+y+'" r="54" fill="rgba(255,80,60,.20)" stroke="#ff3b30" stroke-width="8" stroke-dasharray="11 7" class="pulse" style="transform-origin:center;transform-box:fill-box"/>';
+    s+='<circle cx="'+x+'" cy="'+y+'" r="50" fill="transparent"/>';
     s+='</g>';
   }
   boardEl.innerHTML=s;
@@ -607,8 +635,12 @@ function viewer(){
 }
 function renderRack(){
   const p=viewer(),pl=G.players[p];
-  $("rackWho").textContent="Khay quân của "+pname(p);
+  const opp=G.players[1-p];
+  $("rackWho").textContent="Khay của "+pname(p)+" · "+pl.rack.length+"/8 quân";
   $("rackInfo").textContent=G.t.name+" · mục tiêu ⭐"+G.t.target;
+  $("oppRack").innerHTML="<span>Khay đối phương ("+esc(pname(1-p))+"): <b>"+opp.rack.length+"/8 quân</b></span>"+
+    '<span class="backs">'+("🂠".repeat(opp.rack.length)||"— trống —")+"</span>"+
+    "<span>· kho "+opp.deck.length+" · đã bỏ "+opp.discard.length+"</span>";
   rackEl.innerHTML="";
   if(!pl.rack.length)rackEl.innerHTML='<span style="font-weight:700;color:#7a8a94">Khay trống — rút quân nhé!</span>';
   pl.rack.forEach((r,i)=>{
@@ -826,7 +858,7 @@ async function humanPick(title,sub,items){
 }
 
 /* ================= ĐẶT QUÂN & HIỆU ỨNG ================= */
-async function placeTroop(p,rackIdx,dest){
+async function placeTroop(p,rackIdx,dest,baseQueue){
   const pl=G.players[p],r=pl.rack.splice(rackIdx,1)[0];
   UI.sel=-1;UI.legal=[];UI.legalHQ=[];UI.highlight=[];
   if(dest.hq!==undefined){
@@ -847,20 +879,37 @@ async function placeTroop(p,rackIdx,dest){
   const suppressed=G.t.special==="metal"&&G.t.specials.includes(id);
   if(suppressed)log("★ Trạm Metal-X: quân mất hiệu ứng.");
   else{
-    const stop=await troopEffect(p,r.type,id);
+    const stop=await troopEffect(p,r.type,id,baseQueue);
     if(stop||G.over)return true;
   }
-  // hiệu ứng căn cứ đặc biệt
+  // hiệu ứng căn cứ đặc biệt: nếu đang trong chuỗi Lính đồ chơi thì xếp hàng,
+  // xử lý sau khi hiệu ứng của cả hai quân xong (đúng luật gốc)
   if(G.t.specials.includes(id)&&!G.over){
-    const stop=await baseEffect(p,id);
-    if(stop||G.over)return true;
+    if(baseQueue)baseQueue.push({p,id});
+    else{
+      const stop=await baseEffect(p,id);
+      if(stop||G.over)return true;
+    }
   }
   const g2=claimRegions();
   if(g2.length){sfx.medal();render();}
   if(checkWin(0)||checkWin(1))return true;
   return false;
 }
-async function troopEffect(p,type,id){
+async function placeAndResolve(p,rackIdx,dest){
+  const queue=[];
+  const stop=await placeTroop(p,rackIdx,dest,queue);
+  if(stop||G.over)return true;
+  for(const b of queue){
+    if(G.over)break;
+    if(await baseEffect(b.p,b.id))return true;
+    const g=claimRegions();
+    if(g.length){sfx.medal();render();}
+    if(checkWin(0)||checkWin(1))return true;
+  }
+  return false;
+}
+async function troopEffect(p,type,id,baseQueue){
   const pl=G.players[p],opp=G.players[1-p],human=isHumanTurn()||isRemoteTurn();
   const ask=async txt=>human?humanYesNo(txt):true;
   if(type==="skel"||type==="unic"){
@@ -876,11 +925,11 @@ async function troopEffect(p,type,id){
       UI.mode="busy";
       if(v){
         const idx=UI.sel; // quân đã chọn trước khi chạm căn cứ
-        return await placeTroop(p,idx,v);
+        return await placeTroop(p,idx,v,baseQueue);
       }
     }else{
       const mv=aiChoosePlace(p,true);
-      if(mv){await wait(420);return await placeTroop(p,mv.idx,mv.dest);}
+      if(mv){await wait(420);return await placeTroop(p,mv.idx,mv.dest,baseQueue);}
     }
   }else if(type==="knig"){
     const targets=adj(id).filter(nb=>{const tp=topOf(nb);return tp&&tp.owner!==p;});
@@ -918,7 +967,7 @@ async function baseEffect(p,id){
   }else if(sp==="castle"){
     if(pl.rack.length>=8)return false;
     const cands=[];
-    for(let i=0;i<COLS*ROWS;i++){if(i===id)continue;const tp=topOf(i);if(tp&&tp.owner===p)cands.push(i);}
+    for(let i=0;i<G.t.nodes.length;i++){if(i===id)continue;const tp=topOf(i);if(tp&&tp.owner===p)cands.push(i);}
     if(!cands.length)return false;
     let target=null;
     if(human)target=await humanTarget("<b>★ Đồng Lâu Đài</b>: chạm 1 quân của mình để đưa về khay.",cands);
@@ -968,12 +1017,13 @@ async function baseEffect(p,id){
       if(checkWin(0)||checkWin(1))return true;
     }
   }else if(sp==="battle"){
-    if(!opp.rack.length)return false;
+    if(!opp.rack.some(r=>!r.blocked))return false;
     let idx=null;
     if(human){
       idx=await humanPick("★ Chiến Trường","Chạm 1 quân úp trên khay đối thủ để khoá trong lượt tới của họ.",
         opp.rack.map((r,i)=>({emoji:"🂠",label:"Quân úp "+(i+1),value:i})));
-    }else idx=(Math.random()*opp.rack.length)|0;
+    }else{const free=opp.rack.map((r,i)=>r.blocked?-1:i).filter(i=>i>=0);
+      idx=free[(Math.random()*free.length)|0];}
     if(idx!==null&&idx!==undefined){
       opp.rack[idx].blocked=true;
       log("🔒 1 quân của "+pname(1-p)+" bị khoá trong lượt tới.");render();await wait(340);
@@ -1000,9 +1050,9 @@ function evalPlace(p,type,dest){
     if(rg.claimed>=0||!rg.nodes.includes(id))continue;
     const mine=rg.nodes.filter(n=>n!==id&&topOf(n)&&topOf(n).owner===p).length;
     const theirs=rg.nodes.filter(n=>n!==id&&topOf(n)&&topOf(n).owner!==p).length;
-    if(mine===3)sc+=260*rg.medals;                 // đóng vùng lấy huy chương
+    if(mine===rg.nodes.length-1)sc+=260*rg.medals;  // đóng vùng lấy huy chương
     else sc+=mine*16*rg.medals - theirs*6;
-    if(theirs===3&&mine<3)sc+=90*rg.medals;       // chặn đối thủ đóng vùng
+    if(theirs===rg.nodes.length-1&&mine<rg.nodes.length-1)sc+=90*rg.medals; // chặn đối thủ đóng vùng
   }
   if(tp&&tp.owner!==p)sc+=70+(TROOPS[tp.type].str||5)*14;      // đè quân địch
   if(tp&&tp.owner===p)sc-=46;                                   // chồng lên quân mình: phí
@@ -1049,7 +1099,7 @@ async function aiTurn(p){
     const got=drawTroops(p,2);sfx.draw();
     log("Máy rút "+got+" quân.");render();await wait(520);return;
   }
-  await placeTroop(p,mv.idx,mv.dest);
+  await placeAndResolve(p,mv.idx,mv.dest);
 }
 
 /* ================= VÒNG LƯỢT ================= */
@@ -1079,7 +1129,7 @@ async function runTurn(){
     if(act.draw){
       const got=drawTroops(p,2);sfx.draw();log(pname(p)+" rút "+got+" quân.");render();await wait(380);
     }else{
-      await placeTroop(p,UI.sel,act);
+      await placeAndResolve(p,UI.sel,act);
     }
   }
   if(G.over)return;
@@ -1306,7 +1356,7 @@ function guestPromptUI(){
 function sanitizeSnapshot(snap){
   // Snapshot đến từ mạng: kiểm tra kiểu + whitelist mọi trường trước khi dùng
   if(!snap||!TERRAINS[snap.terrain]||!Array.isArray(snap.stacks)||
-     snap.stacks.length!==COLS*ROWS||!Array.isArray(snap.players)||snap.players.length!==2)
+     snap.stacks.length!==TERRAINS[snap.terrain].nodes.length||!Array.isArray(snap.players)||snap.players.length!==2)
     return null;
   const num=(v,max)=>Number.isFinite(+v)?Math.max(0,Math.min(max,+v|0)):0;
   const p0=snap.players[0]||{},p1=snap.players[1]||{};
@@ -1315,7 +1365,7 @@ function sanitizeSnapshot(snap){
     const q=snap.prompt;
     prompt={kind:q.kind,text:String(q.text||"").slice(0,300),
       title:String(q.title||"").slice(0,80),sub:String(q.sub||"").slice(0,160),
-      nodes:Array.isArray(q.nodes)?q.nodes.filter(n=>Number.isInteger(n)&&n>=0&&n<COLS*ROWS):[],
+      nodes:Array.isArray(q.nodes)?q.nodes.filter(n=>Number.isInteger(n)&&n>=0&&n<TERRAINS[snap.terrain].nodes.length):[],
       items:Array.isArray(q.items)?q.items.slice(0,24).map(it=>({
         emoji:String((it&&it.emoji)||"").slice(0,8),
         badge:String((it&&it.badge)||"").slice(0,3),
@@ -1325,7 +1375,7 @@ function sanitizeSnapshot(snap){
     terrain:snap.terrain,turn:snap.turn===1?1:0,over:!!snap.over,
     winner:snap.winner===0||snap.winner===1?snap.winner:null,
     reason:String(snap.reason||"").slice(0,200),log:String(snap.log||"").slice(0,200),
-    lastPlaced:Number.isInteger(snap.lastPlaced)&&snap.lastPlaced>=0&&snap.lastPlaced<COLS*ROWS?snap.lastPlaced:-1,
+    lastPlaced:Number.isInteger(snap.lastPlaced)&&snap.lastPlaced>=0&&snap.lastPlaced<TERRAINS[snap.terrain].nodes.length?snap.lastPlaced:-1,
     prompt,
     stacks:snap.stacks.map(st=>Array.isArray(st)?st.slice(0,24)
       .filter(x=>x&&TROOPS[x.type]&&(x.owner===0||x.owner===1))
@@ -1346,10 +1396,10 @@ function applySnapshot(rawSnap){
   const t=TERRAINS[snap.terrain];cfg.terrain=snap.terrain;
   const prevPending=NET.pending;
   NET.pending=snap.prompt||null;
-  G={t,edges:buildEdges(t),hqs:hqList(t),
+  G={t,edges:t.edges,hqs:t.hqs,
      stacks:snap.stacks.map(st=>st.map(x=>({owner:x.owner,type:x.type}))),
-     regions:t.regions.map(([c,r,m],i)=>({nodes:[r*COLS+c,r*COLS+c+1,(r+1)*COLS+c,(r+1)*COLS+c+1],
-        medals:m,claimed:snap.claimed[i],x:150+c*112+56,y:88+r*122+61})),
+     regions:t.regions.map((r,i)=>({nodes:r.nodes.slice(),medals:r.medals,x:r.x,y:r.y,
+        claimed:snap.claimed[i]===0||snap.claimed[i]===1?snap.claimed[i]:-1})),
      players:[
        {deck:Array(snap.players[0].deckCount).fill("skel"),
         rack:Array(snap.players[0].rackCount).fill({type:"duck",blocked:false}),
@@ -1477,14 +1527,14 @@ function initNetFromHash(){
 /* ================= PWA ================= */
 let installPrompt=null;
 function lockLandscape(){
-  try{const o=screen.orientation;if(o&&o.lock)o.lock("landscape").catch(()=>{});}catch(e){}
+  try{const o=screen.orientation;if(o&&o.lock)o.lock("portrait").catch(()=>{});}catch(e){}
 }
 function initPWA(){
   const standalone=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone;
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
   if(!standalone)$("installHint").textContent=ios
-    ?"Cài lên iPhone/iPad: mở bằng Safari → nút Chia sẻ → Thêm vào Màn hình chính. Game ưu tiên màn hình ngang."
-    :"Cài lên Android/Chrome: menu ⋮ → Cài đặt ứng dụng / Thêm vào màn hình chính. Game ưu tiên màn hình ngang.";
+    ?"Cài lên iPhone/iPad: mở bằng Safari → nút Chia sẻ → Thêm vào Màn hình chính. Bản đồ dọc như game gốc, chơi tốt bằng một tay."
+    :"Cài lên Android/Chrome: menu ⋮ → Cài đặt ứng dụng / Thêm vào màn hình chính. Bản đồ dọc như game gốc, chơi tốt bằng một tay.";
   window.addEventListener("beforeinstallprompt",e=>{
     e.preventDefault();installPrompt=e;$("btnInstall").hidden=false;
   });
@@ -1509,11 +1559,11 @@ initNetFromHash();initPWA();
 function startGameSilent(){
   const keep=cfg.mode;cfg.mode="ai";
   const t=TERRAINS[0];
-  G={t,edges:buildEdges(t),hqs:hqList(t),stacks:Array.from({length:COLS*ROWS},()=>[]),
-     regions:t.regions.map(([c,r,m])=>({nodes:[r*COLS+c,r*COLS+c+1,(r+1)*COLS+c,(r+1)*COLS+c+1],medals:m,claimed:-1,x:150+c*112+56,y:88+r*122+61})),
+  G={t,edges:t.edges,hqs:t.hqs,stacks:Array.from({length:t.nodes.length},()=>[]),
+     regions:freshRegions(t),
      players:[newPlayer(),newPlayer()],turn:0,over:true,turnCount:0,lastPlaced:-1,silent:true};
   drawTroops(0,3);drawTroops(1,4);
-  [[6,0,"sold"],[7,0,"unic"],[12,0,"skel"],[17,1,"dino"],[16,1,"monk"],[11,1,"knig"]]
+  [[11,0,"sold"],[12,0,"unic"],[9,0,"skel"],[3,1,"dino"],[2,1,"monk"],[5,1,"knig"]]
     .forEach(([id,o,ty])=>G.stacks[id].push({owner:o,type:ty}));
   cfg.mode=keep;render();
   setPrompt("Chọn địa hình rồi bấm <b>VÀO TRẬN</b> nhé anh!");
