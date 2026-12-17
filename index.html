@@ -235,7 +235,7 @@ button{font-family:inherit;cursor:pointer;border:none}
   <div class="card">
     <h2>📖 Cách chơi</h2>
     <div class="rules">
-      Mỗi lượt chọn <b>1 trong 2 việc</b>: <b>rút 2 quân</b> vào khay (tối đa 8) hoặc <b>đặt 1 quân</b> lên bản đồ.<br>
+      Mỗi lượt chọn <b>1 trong 2 việc</b>: <b>rút 2 quân</b> vào khay (tối đa 8) hoặc <b>đặt 1 quân</b> lên bản đồ. <b>Quân trắng ⚪</b> (mỗi bên 3 quân như các loại khác) vô tác dụng: chỉ nằm trên khay chiếm chỗ, vẫn tính là quân trên khay, không đặt xuống bản đồ được.<br>
       Quân đặt xuống phải <b>nối đường</b> với tổng hành dinh 🏰 của mình qua các căn cứ mình đang chiếm. Đặt được lên căn cứ trống, căn cứ của mình, hoặc <b>đè lên quân địch yếu hơn</b> (chỉ quân trên cùng mới tính).<br>
       Chiếm <b>mọi căn cứ quanh một vùng</b> thì lấy hết ⭐ huy chương trong vùng. <b>Thắng ngay</b> khi đặt quân vào tổng hành dinh địch hoặc đủ mục tiêu ⭐ của địa hình. Hết nước đi thì so huy chương.<br>
       Căn cứ có dấu <b>★</b> là căn cứ đặc biệt của địa hình. Hiệu ứng quân luôn xử lý trước hiệu ứng căn cứ, và đều được quyền bỏ qua. Số quân trên khay của cả hai bên hiện rõ ở thanh điểm và dưới khay quân (chỉ số lượng, quân đối phương vẫn úp). Chọn quân xong, các căn cứ đặt được sẽ <b>viền vàng nhấp nháy</b>.
@@ -286,6 +286,7 @@ const TROOPS = {
   unic:{name:"Kỳ lân",     emoji:"🦄", str:6,    eff:"Rút thêm 1 quân vào khay."},
   dino:{name:"Khủng long", emoji:"🦖", str:7,    eff:"Không hiệu ứng — chỉ mạnh nhất bàn!"},
   duck:{name:"Vịt Viking", emoji:"🦆", str:null, eff:"Quân joker không số: đè được mọi quân địch, nhưng quân địch nào cũng đè lại được."},
+  blank:{name:"Quân trắng", emoji:"⚪", str:null, eff:"Vô tác dụng: chỉ nằm trên khay chiếm 1 chỗ và tính là 1 quân trên khay, không đặt xuống bản đồ được."},
 };
 const TYPES = Object.keys(TROOPS);
 
@@ -442,6 +443,7 @@ function restrictionOK(type,id){
   return TROOPS[type].str!==null && lim.includes(TROOPS[type].str);
 }
 function legalNodes(p,type){
+  if(type==="blank")return [];   // quân trắng chỉ nằm trên khay, không đặt xuống bản đồ
   const reach=reachable(p), out=[];
   for(let id=0;id<G.t.nodes.length;id++){
     const tp=topOf(id);
@@ -455,6 +457,7 @@ function legalNodes(p,type){
   return out;
 }
 function legalHQs(p,type){
+  if(type==="blank")return [];
   const reach=reachable(p),out=[];
   G.hqs.forEach((h,i)=>{
     if(h.owner===p)return;
@@ -467,6 +470,7 @@ function anyLegalPlace(p){
   return G.players[p].rack.some(r=>!r.blocked&&(legalNodes(p,r.type).length||legalHQs(p,r.type).length));
 }
 function canDraw(p){const pl=G.players[p];return pl.deck.length>0&&pl.rack.length<8;}
+function usableRack(pl){return pl.rack.filter(r=>r.type!=="blank").length;}
 function claimRegions(){
   let gained=[];
   for(const rg of G.regions){
@@ -646,8 +650,9 @@ function renderRack(){
   pl.rack.forEach((r,i)=>{
     const tr=TROOPS[r.type],b=document.createElement("button");
     b.className="tile"+(p===1?" red":"")+(UI.sel===i?" sel":"")+(r.blocked?" blocked":"");
-    b.innerHTML=tr.emoji+'<span class="str">'+(tr.str===null?"★":tr.str)+'</span>'+(r.blocked?'<span class="lock">🔒</span>':"");
-    b.setAttribute("aria-label",tr.name+" sức mạnh "+(tr.str===null?"joker":tr.str));
+    b.innerHTML=tr.emoji+'<span class="str">'+(r.type==="blank"?"—":tr.str===null?"★":tr.str)+'</span>'+(r.blocked?'<span class="lock">🔒</span>':"");
+    b.setAttribute("aria-label",r.type==="blank"?"Quân trắng, chỉ chiếm chỗ trên khay, không đặt xuống bản đồ được"
+      :tr.name+" sức mạnh "+(tr.str===null?"joker":tr.str));
     const guestPick=NET.role==="guest"&&NET.pending&&(NET.pending.kind==="idle"||NET.pending.kind==="extra");
     b.disabled=!((isHumanTurn()&&(UI.mode==="idle"||UI.mode==="extra"))||guestPick)||r.blocked;
     b.onclick=()=>selectRack(i);
@@ -681,6 +686,11 @@ function wait(ms){return new Promise(r=>setTimeout(r,ms));}
 /* ================= TƯƠNG TÁC NGƯỜI CHƠI ================= */
 function selectRack(i){
   const p=G.turn,r=G.players[p].rack[i];
+  if(r&&r.type==="blank"){
+    UI.sel=-1;UI.legal=[];UI.legalHQ=[];sfx.bad();
+    setPrompt("<b>⚪ Quân trắng</b> vô tác dụng — chỉ nằm trên khay chiếm chỗ, không đặt xuống bản đồ được. Chọn quân khác hoặc rút quân.");
+    render();return;
+  }
   if(UI.sel===i){cancelSel();return;}
   UI.sel=i;
   UI.legal=legalNodes(p,r.type);UI.legalHQ=legalHQs(p,r.type);
@@ -766,7 +776,7 @@ async function humanAction(){
       it=>it.kind==="draw"?canDraw(1):it.kind==="place"&&validPlace(1,it));
     if(intent===null){ // khách mất kết nối: máy thay ghế
       const mv=aiChoosePlace(1,false),pl=G.players[1];
-      if(canDraw(1)&&(!mv||pl.rack.length<=2&&mv.sc<240||mv.sc<30&&pl.rack.length<6))return{draw:true};
+      if(canDraw(1)&&(!mv||usableRack(pl)<=2&&mv.sc<240||mv.sc<30&&usableRack(pl)<6))return{draw:true};
       if(mv){UI.sel=mv.idx;return mv.dest;}
       return{draw:true};
     }
@@ -919,7 +929,7 @@ async function troopEffect(p,type,id,baseQueue){
       const got=drawTroops(p,n);sfx.draw();log(pname(p)+" rút thêm "+got+" quân.");render();await wait(300);
     }
   }else if(type==="sold"){
-    if(!pl.rack.some(r=>!r.blocked))return false;
+    if(!pl.rack.some(r=>!r.blocked&&r.type!=="blank"))return false;
     if(human){
       const v=await humanExtraPlace(p);
       UI.mode="busy";
@@ -947,9 +957,10 @@ async function troopEffect(p,type,id,baseQueue){
       if(checkWin(0)||checkWin(1))return true;
     }
   }else if(type==="robo"){
-    if(!opp.rack.length)return false;
+    const cands=opp.rack.map((r,i)=>r.type==="blank"?-1:i).filter(i=>i>=0);
+    if(!cands.length)return false;   // quân trắng không bị bỏ mất
     if(await ask("<b>🤖 Robot</b>: bắt đối thủ bỏ ngẫu nhiên 1 quân trên khay?")){
-      const i=(Math.random()*opp.rack.length)|0;
+      const i=cands[(Math.random()*cands.length)|0];
       const lost=opp.rack.splice(i,1)[0];opp.discard.push(lost.type);
       sfx.cover();log("🤖 "+pname(1-p)+" bị bỏ mất "+TROOPS[lost.type].emoji+" "+TROOPS[lost.type].name+".");
       render();await wait(380);
@@ -1017,13 +1028,13 @@ async function baseEffect(p,id){
       if(checkWin(0)||checkWin(1))return true;
     }
   }else if(sp==="battle"){
-    if(!opp.rack.some(r=>!r.blocked))return false;
+    const free=opp.rack.map((r,i)=>r.blocked||r.type==="blank"?-1:i).filter(i=>i>=0);
+    if(!free.length)return false;   // quân trắng không bị khoá
     let idx=null;
     if(human){
       idx=await humanPick("★ Chiến Trường","Chạm 1 quân úp trên khay đối thủ để khoá trong lượt tới của họ.",
-        opp.rack.map((r,i)=>({emoji:"🂠",label:"Quân úp "+(i+1),value:i})));
-    }else{const free=opp.rack.map((r,i)=>r.blocked?-1:i).filter(i=>i>=0);
-      idx=free[(Math.random()*free.length)|0];}
+        free.map((i,n)=>({emoji:"🂠",label:"Quân úp "+(n+1),value:i})));
+    }else idx=free[(Math.random()*free.length)|0];
     if(idx!==null&&idx!==undefined){
       opp.rack[idx].blocked=true;
       log("🔒 1 quân của "+pname(1-p)+" bị khoá trong lượt tới.");render();await wait(340);
@@ -1062,7 +1073,7 @@ function evalPlace(p,type,dest){
   if(type==="duck")sc-=26;
   if(type==="sold")sc+=30; if(type==="skel")sc+=16; if(type==="unic")sc+=12;
   if(type==="knig"&&adj(id).some(nb=>topOf(nb)&&topOf(nb).owner!==p))sc+=64;
-  if(type==="robo"&&G.players[1-p].rack.length)sc+=34;
+  if(type==="robo"&&G.players[1-p].rack.some(r=>r.type!=="blank"))sc+=34;
   if(G.t.specials.includes(id))sc+=38;
   // cắt đường đối thủ: căn cứ địch kề bên mất nối?
   sc+=adj(id).filter(nb=>topOf(nb)&&topOf(nb).owner!==p).length*9;
@@ -1094,7 +1105,7 @@ async function aiTurn(p){
   await wait(620);
   const pl=G.players[p];
   const mv=aiChoosePlace(p,false);
-  const wantDraw=canDraw(p)&&(!mv||pl.rack.length<=2&&mv.sc<240||mv.sc<30&&pl.rack.length<6);
+  const wantDraw=canDraw(p)&&(!mv||usableRack(pl)<=2&&mv.sc<240||mv.sc<30&&usableRack(pl)<6);
   if(wantDraw||!mv){
     const got=drawTroops(p,2);sfx.draw();
     log("Máy rút "+got+" quân.");render();await wait(520);return;
@@ -1216,7 +1227,7 @@ $("btnSound").onclick=e=>{soundOn=!soundOn;e.currentTarget.textContent=soundOn?"
 $("troopList").innerHTML=TYPES.map(t=>{
   const tr=TROOPS[t];
   return '<div class="trow"><div class="em">'+tr.emoji+'</div><div><div class="nm">'+tr.name+
-    '</div><div class="ef">'+esc(tr.eff)+'</div></div><div class="st">'+(tr.str===null?"★":tr.str)+'</div></div>';
+    '</div><div class="ef">'+esc(tr.eff)+'</div></div><div class="st">'+(t==="blank"?"—":tr.str===null?"★":tr.str)+'</div></div>';
 }).join("");
 /* ================= PHÒNG ONLINE =================
    Chủ phòng (Xanh) giữ toàn bộ trạng thái và xử lý luật. Khách (Đỏ) chỉ
