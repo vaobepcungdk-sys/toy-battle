@@ -27,7 +27,7 @@ body{
 button{font-family:inherit;cursor:pointer;border:none}
 #app{max-width:1180px;margin:0 auto;padding:8px 10px 14px}
 /* ===== top bar ===== */
-#topbar{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+#topbar{display:flex;align-items:center;gap:8px;margin-bottom:8px;position:relative;z-index:60}
 .score{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.92);
   border-radius:16px;padding:6px 12px;box-shadow:0 3px 0 rgba(0,0,0,.14);min-height:52px;
   border:3px solid transparent;transition:border-color .2s,transform .2s}
@@ -92,10 +92,16 @@ button{font-family:inherit;cursor:pointer;border:none}
 @media (prefers-reduced-motion:reduce){.legal-ring,.pulse,.pop{animation:none}}
 /* ===== overlays ===== */
 .overlay{position:fixed;inset:0;background:rgba(18,42,58,.55);backdrop-filter:blur(3px);
-  display:flex;align-items:center;justify-content:center;padding:14px;z-index:50}
+  display:flex;align-items:center;justify-content:center;padding:78px 14px 14px;z-index:50}
 .overlay[hidden]{display:none}
-.card{background:linear-gradient(180deg,#fffdf4,#fff3d6);border-radius:24px;max-width:640px;width:100%;
-  max-height:92dvh;overflow-y:auto;padding:20px 18px;box-shadow:0 18px 44px rgba(0,0,0,.4);text-align:center}
+.card{position:relative;background:linear-gradient(180deg,#fffdf4,#fff3d6);border-radius:24px;max-width:640px;width:100%;
+  max-height:calc(100dvh - 92px);overflow-y:auto;padding:20px 18px;box-shadow:0 18px 44px rgba(0,0,0,.4);text-align:center}
+.closebtn{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;
+  background:#eef3f6;color:#2c4a5e;font-size:20px;font-weight:900;box-shadow:0 3px 0 rgba(0,0,0,.16);z-index:2}
+.closebtn:active{transform:translateY(2px);box-shadow:none}
+.menubtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.menubtns .pbtn{flex:1 1 200px}
+#btnExitRoom{background:#ffe3de;color:#b03024}
 .card h1{margin:2px 0 2px;font-size:38px;font-weight:900;letter-spacing:.5px;color:#1d63b8;
   text-shadow:0 3px 0 #ffd23e}
 .card h2{margin:0 0 10px;font-size:24px;font-weight:900;color:#21303c}
@@ -196,6 +202,7 @@ button{font-family:inherit;cursor:pointer;border:none}
 <!-- MENU -->
 <div class="overlay" id="menuOv">
   <div class="card">
+    <button class="closebtn" id="btnCloseMenu" aria-label="Đóng menu">✕</button>
     <div style="font-size:44px;line-height:1">🦖 ⚔️ 🦄</div>
     <h1>TOY BATTLE</h1>
     <p class="tag">Đại chiến đồ chơi: nối đường về tổng hành dinh, đè quân yếu hơn,<br>chiếm vùng lấy huy chương hoặc xông thẳng vào thành địch!</p>
@@ -215,7 +222,7 @@ button{font-family:inherit;cursor:pointer;border:none}
         <input id="roomCodeInput" maxlength="6" placeholder="NHẬP MÃ" autocomplete="off" autocapitalize="characters" aria-label="Mã phòng">
         <button class="pbtn" id="btnJoinRoom">Vào phòng</button>
       </div>
-      <div id="roomStatus">Tạo phòng rồi gửi mã 6 ký tự cho bạn, hoặc nhập mã để vào phòng của bạn. Khách chưa vào/mất kết nối thì máy thay ghế.</div>
+      <div id="roomStatus">Tạo phòng rồi gửi mã 6 ký tự cho bạn, hoặc nhập mã để vào phòng của bạn. Khách vào lần đầu thì ván bắt đầu từ đầu; mất kết nối vào lại đúng mã sẽ về ghế cũ.</div>
       <div class="onlineRow" id="roomBtns" hidden style="margin-top:10px">
         <button class="pbtn" id="btnCopyCode">📋 Sao chép mã</button>
         <button class="pbtn" id="btnLeaveRoom">Rời phòng</button>
@@ -224,6 +231,10 @@ button{font-family:inherit;cursor:pointer;border:none}
     <div class="lbl" id="terrainLbl">CHỌN ĐỊA HÌNH — SỐ ⭐ LÀ MỤC TIÊU HUY CHƯƠNG</div>
     <div id="terrains"></div>
     <button class="playbtn" id="btnPlay">▶ VÀO TRẬN</button>
+    <div class="menubtns">
+      <button class="pbtn primary" id="btnResume" hidden>↩ Tiếp tục ván đang chơi</button>
+      <button class="pbtn" id="btnExitRoom" hidden>🏠 Về màn hình chính</button>
+    </div>
     <br><button class="linkbtn" id="btnHelp2">📖 Cách chơi &amp; sức mạnh từng quân</button>
     <div><button class="linkbtn" id="btnInstall" hidden>📲 Cài Toy Battle lên màn hình chính</button>
     <div id="installHint"></div></div>
@@ -389,7 +400,9 @@ const SB_URL="https://lhclujbunbapajghsvgh.supabase.co";
 const SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxoY2x1amJ1bmJhcGFqZ2hzdmdoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUzNDA4MDUsImV4cCI6MjExMDkxNjgwNX0.qsn471uVQqevJuVemGbBakQK-iI48it7YHbhl_RPeUw";
 let NET={role:null,seat:0,code:null,token:null,client:null,chan:null,
   guestConnected:false,guestToken:null,pending:null,pendingResolve:null,pendingValidate:null,
-  winner:null,reason:"",inLobby:false,guestInGame:false,rejected:false};
+  winner:null,reason:"",inLobby:false,guestInGame:false,rejected:false,
+  gameStarted:false,aiPlayedGuestSeat:false};
+let gameGen=0;   // tăng mỗi ván mới / khi về sảnh chờ để vòng lượt cũ tự dừng
 
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[a[i],a[j]]=[a[j],a[i]];}return a;}
 function newPlayer(){ 
@@ -405,8 +418,13 @@ function startGame(){
      regions:freshRegions(t),
      players:[newPlayer(),newPlayer()],turn:first,over:false,turnCount:0,lastPlaced:-1};
   drawTroops(first,3); drawTroops(1-first,4);
+  G.gen=++gameGen;
   UI={sel:-1,legal:[],legalHQ:[],highlight:[],mode:"idle",resolve:null,promptBtns:[]};
   NET.winner=null;NET.reason="";NET.inLobby=false;NET.pending=null;
+  /* chỉ ván bắt đầu trong chính phòng này mới được gửi cho khách;
+     ván cũ (đấu máy / phòng trước) không bao giờ lọt vào phòng mới */
+  NET.gameStarted=(cfg.mode==="online"&&NET.role==="host");
+  if(NET.gameStarted)NET.aiPlayedGuestSeat=false;
   hide(menuOv);hide(winOv);
   log("");
   runTurn();
@@ -1099,10 +1117,11 @@ function aiChoosePlace(p,extra){
   else if(cfg.diff===1)best.sc+=(Math.random()*36-18);
   return best;
 }
-async function aiTurn(p){
+async function aiTurn(p,gen){
   UI.mode="busy";UI.sel=-1;UI.legal=[];UI.legalHQ=[];UI.highlight=[];
   setPrompt(cfg.mode==="online"?"<b>Máy thay ghế Đỏ</b> đang nghĩ… 🤔":"<b>Máy (Đỏ)</b> đang nghĩ… 🤔");render();
   await wait(620);
+  if(gen!==undefined&&gen!==gameGen)return;   // ván đã bị huỷ (về sảnh chờ / màn hình chính)
   const pl=G.players[p];
   const mv=aiChoosePlace(p,false);
   const wantDraw=canDraw(p)&&(!mv||usableRack(pl)<=2&&mv.sc<240||mv.sc<30&&usableRack(pl)<6);
@@ -1114,8 +1133,9 @@ async function aiTurn(p){
 }
 
 /* ================= VÒNG LƯỢT ================= */
-async function runTurn(){
-  if(G.over)return;
+async function runTurn(gen){
+  if(gen===undefined)gen=G.gen;
+  if(gen!==gameGen||G.over)return;
   const p=G.turn;G.turnCount++;
   if(G.turnCount>240){ // chốt an toàn, so huy chương
     const a=G.players[0].medals,b=G.players[1].medals;
@@ -1132,10 +1152,18 @@ async function runTurn(){
     $("passTitle").textContent="Tới lượt "+pname(p);
     show(passOv);
     await new Promise(r=>{$("btnPass").onclick=()=>{hide(passOv);r();};});
+    if(gen!==gameGen)return;
   }
-  if((cfg.mode==="ai"&&p===1)||(cfg.mode==="online"&&p===1&&!NET.guestConnected)){await aiTurn(p);}
+  if((cfg.mode==="ai"&&p===1)||(cfg.mode==="online"&&p===1&&!NET.guestConnected)){
+    /* máy đi thay ghế khách trước khi khách từng vào phòng: ghi nhớ để
+       khách vào lần đầu thì phòng về sảnh chờ, bắt đầu ván mới từ đầu */
+    if(cfg.mode==="online"&&!NET.guestToken)NET.aiPlayedGuestSeat=true;
+    await aiTurn(p,gen);
+    if(gen!==gameGen)return;
+  }
   else{
     const act=await humanAction();
+    if(gen!==gameGen)return;
     UI.mode="busy";
     if(act.draw){
       const got=drawTroops(p,2);sfx.draw();log(pname(p)+" rút "+got+" quân.");render();await wait(380);
@@ -1143,12 +1171,12 @@ async function runTurn(){
       await placeAndResolve(p,UI.sel,act);
     }
   }
-  if(G.over)return;
+  if(gen!==gameGen||G.over)return;
   // mở khoá quân bị khoá của người vừa đi
   G.players[p].rack.forEach(r=>r.blocked=false);
   G.turn=1-p;G.lastPlaced=-1;
   render();
-  runTurn();
+  runTurn(gen);
 }
 function endGame(winner,reason){
   if(G.over)return;G.over=true;UI.mode="busy";UI.legal=[];UI.legalHQ=[];UI.highlight=[];
@@ -1190,8 +1218,32 @@ function buildMenu(){
   $("onlinePanel").hidden=cfg.mode!=="online";
   $("terrains").style.display=NET.role==="guest"?"none":"grid";
   $("terrainLbl").style.display=NET.role==="guest"?"none":"block";
-  $("btnPlay").textContent=NET.role==="guest"?"⏳ CHỜ CHỦ PHÒNG BẮT ĐẦU":"▶ VÀO TRẬN";
+  const inGame=!!(G&&!G.silent&&!G.over);
+  $("btnPlay").textContent=NET.role==="guest"?"⏳ CHỜ CHỦ PHÒNG BẮT ĐẦU"
+    :inGame?"↻ BẮT ĐẦU VÁN MỚI":"▶ VÀO TRẬN";
+  $("btnResume").hidden=!inGame;
+  $("btnExitRoom").hidden=!(NET.role||inGame);
+  $("btnExitRoom").textContent=NET.role?"🚪 Thoát phòng · về màn hình chính":"🏠 Về màn hình chính";
   $("roomBtns").hidden=!NET.code;
+}
+function openMenu(){buildMenu();show(menuOv);}
+function closeMenu(){
+  hide(menuOv);
+  if(!G||G.silent)
+    setPrompt("Bấm nút <b>☰</b> ở trên để mở menu chọn chế độ và địa hình nhé anh!");
+}
+async function goHome(){
+  /* thoát hẳn ván/phòng hiện tại, về màn hình chính (menu) */
+  gameGen++;
+  if(NET.pendingResolve)NET.pendingResolve(null);
+  if(NET.role==="host")sendNet({t:"hostLeft"});
+  else if(NET.role==="guest")sendNet({t:"guestLeft",token:NET.token});
+  if(NET.role)await wait(180);   // để tin thoát phòng kịp gửi đi
+  leaveRoom();
+  cfg.mode="ai";syncModeSeg();
+  hide(winOv);hide(pickOv);hide(passOv);
+  startGameSilent();
+  buildMenu();show(menuOv);
 }
 $("modeSeg").querySelectorAll("button").forEach(b=>b.onclick=()=>{
   if(b.dataset.mode!=="online"&&NET.role)leaveRoom();
@@ -1209,18 +1261,29 @@ $("btnPlay").onclick=()=>{
     setRoomStatus("Anh đang ở ghế khách 🔴 — chờ chủ phòng bấm VÀO TRẬN nhé.");return;
   }
   if(cfg.mode==="online"&&NET.role!=="host"){
-    setRoomStatus("Anh bấm <b>🏰 Tạo phòng</b> trước, gửi mã cho bạn rồi bấm VÀO TRẬN. Bạn chưa vào thì máy thay ghế khách.");return;
+    setRoomStatus("Anh bấm <b>🏰 Tạo phòng</b> trước, gửi mã cho bạn rồi bấm VÀO TRẬN. Khách vào lần đầu sẽ bắt đầu ván mới từ đầu.");return;
   }
   sfx.place();startGame();
 };
 $("btnAgain").onclick=()=>{if(NET.role==="guest")return;hide(winOv);startGame();};
 $("btnToMenu").onclick=()=>{
   hide(winOv);buildMenu();show(menuOv);
-  if(NET.role==="host"){NET.inLobby=true;broadcastSnapshot();}
+  if(NET.role==="host"){NET.inLobby=true;NET.gameStarted=false;broadcastSnapshot();}
   if(NET.role==="guest")setRoomStatus("Đang chờ chủ phòng bắt đầu ván mới…");
 };
-$("btnMenu").onclick=()=>{buildMenu();show(menuOv);};
-$("btnHelp").onclick=()=>show(helpOv);
+/* nút 3 gạch mở/đóng menu; bấm nền tối, nút ✕ hoặc Esc cũng đóng được */
+$("btnMenu").onclick=()=>{if(menuOv.hidden)openMenu();else closeMenu();};
+$("btnCloseMenu").onclick=closeMenu;
+$("btnResume").onclick=closeMenu;
+$("btnExitRoom").onclick=()=>goHome();
+menuOv.addEventListener("click",e=>{if(e.target===menuOv)closeMenu();});
+helpOv.addEventListener("click",e=>{if(e.target===helpOv)hide(helpOv);});
+document.addEventListener("keydown",e=>{
+  if(e.key!=="Escape")return;
+  if(!helpOv.hidden)hide(helpOv);
+  else if(!menuOv.hidden)closeMenu();
+});
+$("btnHelp").onclick=()=>{if(helpOv.hidden)show(helpOv);else hide(helpOv);};
 $("btnHelp2").onclick=()=>show(helpOv);
 $("btnCloseHelp").onclick=()=>hide(helpOv);
 $("btnSound").onclick=e=>{soundOn=!soundOn;e.currentTarget.textContent=soundOn?"🔊":"🔇";};
@@ -1248,7 +1311,7 @@ function updateRoomStatus(){
     setRoomStatus('Mã phòng <span class="roomcode">'+NET.code+'</span><br>'+
       (NET.guestConnected
         ?"Khách 🔴 đã vào ghế. Anh chọn địa hình rồi bấm VÀO TRẬN."
-        :"Gửi mã này cho bạn để vào ghế khách 🔴. Bạn chưa vào hoặc mất kết nối thì máy thay ghế — anh cứ bấm VÀO TRẬN."));
+        :"Gửi mã này cho bạn để vào ghế khách 🔴. Khách vào lần đầu phòng sẽ về sảnh chờ để bắt đầu ván mới từ đầu."));
   }else if(NET.role==="guest"&&!NET.rejected){
     setRoomStatus(NET.guestInGame
       ?"Anh đang ở ghế khách 🔴 trong phòng <b>"+NET.code+"</b>."
@@ -1277,7 +1340,7 @@ function broadcastSnapshotSoon(){
 }
 function broadcastSnapshot(){
   if(NET.role!=="host"||!NET.chan)return;
-  if(!G||G.silent||NET.inLobby){sendNet({t:"lobby"});return;}
+  if(!G||G.silent||NET.inLobby||!NET.gameStarted){sendNet({t:"lobby"});return;}
   sendNet({t:"snapshot",snap:{
     terrain:cfg.terrain,turn:G.turn,over:G.over,winner:NET.winner,reason:NET.reason,
     lastPlaced:G.lastPlaced,log:UI.logText||"",prompt:NET.pending,
@@ -1303,17 +1366,48 @@ function remoteDecision(kind,data,validate){
     broadcastSnapshot();
   });
 }
+function resetRoomToLobby(){
+  /* khách vào lần đầu sau khi máy đã đi thay ghế khách (hoặc ván đã xong):
+     huỷ ván cũ, phòng về sảnh chờ để ván mới bắt đầu từ đầu, không quân có sẵn */
+  gameGen++;
+  NET.inLobby=true;NET.gameStarted=false;NET.aiPlayedGuestSeat=false;
+  const resolve=NET.pendingResolve;
+  NET.pending=null;NET.pendingResolve=null;NET.pendingValidate=null;
+  if(G)G.over=true;
+  UI.mode="busy";UI.sel=-1;UI.legal=[];UI.legalHQ=[];UI.highlight=[];
+  hide(winOv);hide(pickOv);
+  buildMenu();show(menuOv);
+  sendNet({t:"lobby"});
+  setRoomStatus("Khách 🔴 đã vào phòng. Ván cũ đã bắt đầu trước khi khách vào nên phòng về sảnh chờ — anh bấm <b>VÀO TRẬN</b> để bắt đầu ván mới từ đầu, không có quân có sẵn.");
+  if(resolve)resolve(null);
+}
+function guestArrived(token){
+  /* true nếu đã về sảnh chờ (khách mới, không nhận ván có sẵn) */
+  const first=!NET.guestToken;
+  NET.guestToken=token;NET.guestConnected=true;
+  sendNet({t:"welcome",to:token});
+  /* khách mới chỉ nhận ván đang chơi khi nối lại bằng token cũ;
+     ván đã bắt đầu trước khi khách vào (dù mới 1 nước) đều về sảnh chờ */
+  if(first&&NET.gameStarted&&G){resetRoomToLobby();return true;}
+  broadcastSnapshot();updateRoomStatus();
+  return false;
+}
 function onNetMsg(msg){
   if(!msg||!msg.t)return;
   if(NET.role==="host"){
     if(msg.t==="hello"){
       if(!NET.guestToken||NET.guestToken===msg.token){
         const back=NET.guestToken===msg.token&&!NET.guestConnected;
-        NET.guestToken=msg.token;NET.guestConnected=true;
-        sendNet({t:"welcome",to:msg.token});
-        broadcastSnapshot();updateRoomStatus();
-        if(G&&!G.silent&&!G.over)log(back?"Khách 🔴 đã nối lại đúng ghế cũ.":"Khách 🔴 đã vào phòng.");
+        if(!guestArrived(msg.token)&&G&&!G.silent&&!G.over)
+          log(back?"Khách 🔴 đã nối lại đúng ghế cũ.":"Khách 🔴 đã vào phòng.");
       }else sendNet({t:"full",to:msg.token});
+    }else if(msg.t==="guestLeft"&&msg.token===NET.guestToken){
+      /* khách chủ động thoát: trống ghế; khách mới vào sau sẽ bắt đầu ván mới */
+      NET.guestToken=null;NET.guestConnected=false;
+      if(NET.gameStarted)NET.aiPlayedGuestSeat=true;
+      updateRoomStatus();
+      if(G&&!G.silent&&!G.over)log("Khách 🔴 đã thoát phòng — máy thay ghế, khách mới vào sẽ bắt đầu ván mới.");
+      if(NET.pendingResolve)NET.pendingResolve(null);
     }else if(msg.t==="intent"&&msg.token===NET.guestToken&&NET.pendingResolve){
       if(NET.pendingValidate&&NET.pendingValidate(msg.intent))NET.pendingResolve(msg.intent);
       else broadcastSnapshot(); // nước không hợp lệ: gửi lại trạng thái cho khách đồng bộ
@@ -1329,7 +1423,12 @@ function onNetMsg(msg){
     else if(msg.t==="lobby"){
       NET.guestInGame=false;NET.pending=null;hide(winOv);hide(pickOv);
       buildMenu();show(menuOv);
-      setRoomStatus("Đã vào phòng <b>"+NET.code+"</b> ở ghế khách 🔴. Đang chờ chủ phòng bắt đầu…");
+      setRoomStatus("Đã vào phòng <b>"+NET.code+"</b> ở ghế khách 🔴. Đang chờ chủ phòng bắt đầu ván mới…");
+    }
+    else if(msg.t==="hostLeft"){
+      NET.guestInGame=false;NET.pending=null;hide(winOv);hide(pickOv);
+      buildMenu();show(menuOv);
+      setRoomStatus("Chủ phòng đã thoát phòng. Anh bấm <b>🚪 Thoát phòng · về màn hình chính</b> hoặc <b>Rời phòng</b> để nhập mã khác nhé.");
     }
     else if(msg.t==="snapshot")applySnapshot(msg.snap);
   }
@@ -1452,10 +1551,7 @@ function joinChannel(){
   chan.on("presence",{event:"join"},({newPresences})=>{
     if(NET.role==="host"){
       const g=newPresences.find(x=>x.role==="guest");
-      if(g&&(!NET.guestToken||NET.guestToken===g.token)){
-        NET.guestToken=g.token;NET.guestConnected=true;
-        sendNet({t:"welcome",to:g.token});broadcastSnapshot();updateRoomStatus();
-      }
+      if(g&&(!NET.guestToken||NET.guestToken===g.token))guestArrived(g.token);
     }else if(NET.role==="guest"&&newPresences.some(x=>x.role==="host")){
       sendNet({t:"hello",token:NET.token}); // chủ phòng vào lại: chào lại để về ghế cũ
     }
@@ -1484,6 +1580,7 @@ function joinChannel(){
 function createRoom(code,token){
   NET.role="host";NET.seat=0;NET.code=code||genCode();NET.token=token||genToken();
   NET.guestConnected=false;NET.guestToken=null;NET.rejected=false;NET.guestInGame=false;
+  NET.inLobby=true;NET.gameStarted=false;NET.aiPlayedGuestSeat=false;
   cfg.mode="online";syncModeSeg();setHash();
   $("btnAgain").style.display="";$("btnToMenu").textContent="Đổi địa hình / chế độ";
   const okNet=joinChannel();buildMenu();updateRoomStatus();
@@ -1495,6 +1592,7 @@ function joinRoom(code,token){
   if(code.length!==6){setRoomStatus("Mã phòng có 6 ký tự chữ/số — anh kiểm tra lại nhé.");return;}
   NET.role="guest";NET.seat=1;NET.code=code;NET.token=token||genToken();
   NET.rejected=false;NET.guestInGame=false;NET.pending=null;
+  NET.inLobby=true;NET.gameStarted=false;NET.aiPlayedGuestSeat=false;
   cfg.mode="online";syncModeSeg();setHash();
   $("btnAgain").style.display="none";$("btnToMenu").textContent="Về sảnh chờ";
   const okNet=joinChannel();buildMenu();
@@ -1502,12 +1600,15 @@ function joinRoom(code,token){
     :"Chưa tải được thư viện online — anh kiểm tra mạng rồi thử vào phòng lại nhé.");
 }
 function leaveRoom(){
-  if(NET.pendingResolve)NET.pendingResolve(null); // máy thay ghế để ván không kẹt
+  gameGen++;   // dừng vòng lượt của ván online cũ
+  if(G&&cfg.mode==="online")G.over=true;
+  if(NET.pendingResolve)NET.pendingResolve(null);
   if(NET.chan&&NET.client)NET.client.removeChannel(NET.chan);
   const client=NET.client;
   NET={role:null,seat:0,code:null,token:null,client,chan:null,
     guestConnected:false,guestToken:null,pending:null,pendingResolve:null,pendingValidate:null,
-    winner:null,reason:"",inLobby:false,guestInGame:false,rejected:false};
+    winner:null,reason:"",inLobby:false,guestInGame:false,rejected:false,
+    gameStarted:false,aiPlayedGuestSeat:false};
   try{history.replaceState(null,"","#");}catch(e){}
   $("btnAgain").style.display="";$("btnToMenu").textContent="Đổi địa hình / chế độ";
   buildMenu();
